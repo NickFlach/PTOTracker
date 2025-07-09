@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,7 +52,7 @@ export default function PTOSettingsModal({ isOpen, onClose }: PTOSettingsModalPr
   });
 
   // Update form when user data changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (user) {
       form.reset({
         annualPtoHours: user.annualPtoHours,
