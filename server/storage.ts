@@ -13,6 +13,8 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserPtoSettings(userId: number, settings: { annualPtoHours?: number; resetDate?: string; autoReset?: boolean; emailNotifications?: boolean }): Promise<User>;
+  updateUserProfile(userId: number, data: { firstName: string; lastName: string; email: string; username: string }): Promise<User>;
+  changeUserPassword(userId: number, currentPassword: string, newPassword: string): Promise<boolean>;
   
   createPtoRequest(request: InsertPtoRequest & { userId: number }): Promise<PtoRequest>;
   getPtoRequestsByUser(userId: number): Promise<PtoRequest[]>;
@@ -69,6 +71,54 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return user;
+  }
+
+  async updateUserProfile(userId: number, data: { firstName: string; lastName: string; email: string; username: string }): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        username: data.username,
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async changeUserPassword(userId: number, currentPassword: string, newPassword: string): Promise<boolean> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      return false;
+    }
+
+    // Import crypto functions for password verification
+    const { scrypt, randomBytes, timingSafeEqual } = await import("crypto");
+    const { promisify } = await import("util");
+    const scryptAsync = promisify(scrypt);
+
+    // Verify current password
+    const [hashed, salt] = user.password.split(".");
+    const hashedBuf = Buffer.from(hashed, "hex");
+    const suppliedBuf = (await scryptAsync(currentPassword, salt, 64)) as Buffer;
+    
+    if (!timingSafeEqual(hashedBuf, suppliedBuf)) {
+      return false;
+    }
+
+    // Hash new password
+    const newSalt = randomBytes(16).toString("hex");
+    const newHashedBuf = (await scryptAsync(newPassword, newSalt, 64)) as Buffer;
+    const newHashedPassword = `${newHashedBuf.toString("hex")}.${newSalt}`;
+
+    // Update password
+    await db
+      .update(users)
+      .set({ password: newHashedPassword })
+      .where(eq(users.id, userId));
+
+    return true;
   }
 
   async createPtoRequest(request: InsertPtoRequest & { userId: number }): Promise<PtoRequest> {

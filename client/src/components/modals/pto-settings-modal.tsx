@@ -9,6 +9,7 @@ import { User } from "@shared/schema";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -128,6 +129,9 @@ export default function PTOSettingsModal({ isOpen, onClose }: PTOSettingsModalPr
           <DialogTitle className="text-xl font-semibold text-slate-900">
             PTO Settings
           </DialogTitle>
+          <DialogDescription>
+            Configure your PTO allocation and automatic reset preferences
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">

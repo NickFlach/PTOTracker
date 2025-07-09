@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -120,6 +121,9 @@ export default function NewPTORequestModal({ isOpen, onClose }: NewPTORequestMod
           <DialogTitle className="text-xl font-semibold text-slate-900">
             New PTO Request
           </DialogTitle>
+          <DialogDescription>
+            Submit a new paid time off request with your preferred dates and details
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
